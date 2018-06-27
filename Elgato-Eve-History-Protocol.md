@@ -31,7 +31,7 @@ It is an array of logs with each entry having x bytes as determined by Byte 1. T
 * Bytes 2-5: entry counter
 * Bytes 6-9: Seconds since reference time set with type 0x81 entry. In order to account for multiple iOS devices, the actual reference time and offset are apparently always reported also in E863F116
 * Byte 10: Entry type
-  * 0x81 Entry to set the reference timestamp, to be written on bytes 11-14. A negative offset can be written on bytes 6-9, and it's probably neeeded when the clock is updated.
+  * 0x81 Entry to set the reference timestamp, to be written on bytes 11-14. A negative offset can be written on bytes 6-9, and it's probably neeeded when the clock is updated (21 bytes in total).
   *  0x07 Entry for Eve Weather log.
   *  0x1f Entry for Eve Energy log (20 bytes in total)
   *  0x1e Entry for Eve Energy log (18 bytes in total - not working)
@@ -39,6 +39,8 @@ It is an array of logs with each entry having x bytes as determined by Byte 1. T
   *  0x02 Entry for Eve Motion log.
   *  0x01 Entry for Eve Door log.
   *  0x1f Entry for Eve Thermo log.
+  *  0x05 Entry for Eve Aqua, valve on, 13 bytes in total
+  *  0x07 Entry for Eve Aqua, valve off + water usage, 21 bytes in total
 
 Accessory specific portion:
 
@@ -75,6 +77,16 @@ Accessory specific portion:
 * Valve position % on byte 15
 * ?? on bytes 16-17
 
+#### Eve Aqua, valve on (13 bytes in total)
+* Status 0/1 on byte 11
+* 0x0300 on bytes 12-13
+
+#### Eve Aqua, valve off + water usage (21 bytes in total)
+* Status 0/1 on byte 11
+* Water usage for just ended irrigation cycle in ml on bytes 12-15
+* 0x00000000 on bytes 16-19
+* 0x0300 on bytes 20-21
+
 ### E863F116-079E-48FF-8F27-9C2605A29F52 (tentative)
 This read-only characteristic is used by the accessory to signal how many entries are in the log (and other infos). Comparing this characteristics over different type of accessory, it was possible to obtain the following partial decoding. Data is composed by a fixed size portion (12 bytes) with info about time, 1 byte indicating the length of the following variable length portion with accessory "signature" and finally a fixed length portion with info about memory status.
 
@@ -98,6 +110,7 @@ The "signature" seems to be a fixed portion for each accessory type (i.e. it doe
 * Thermo: 5 16bits word, "0102 1102 1001 1201 1d01", example of full data "e1f50500 41dd0500 09c5ef1f 05 0102 1102 1001 1201 1d01 9202 de0f 00000000 00000000 01ff"
 * Energy (from dump but currently not working): 5 16bits word, "0502 0b02 0c02 0d02 0702", example of full data "a209d301 4b09d301 71f0381f 05 0502 0b02 0c02 0d02 0702 ed0f ed0f 0fbb0000 e53aae01 01ff"
 * Energy (working, tweeking from Room): 4 16bits word, "0102 0202 0702 0f03", example of full data "58020000 00000000 cd8f0220 04 0102 0202 0702 0f03 0300 c00f 00000000 00000000 0101"
+* Aqua: 3 16bits words, “03 1f01 2a08 2302”, example of full data “1a030000 14030000 83f7df20 03 1f01 2a08 2302 1100 0010 05100000 01000000 0100
 
 
 ### TENTATIVE: protocol for fake accessory sending history to Eve.app
