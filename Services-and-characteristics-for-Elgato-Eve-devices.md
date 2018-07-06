@@ -137,3 +137,10 @@ Service - Characteristic     | UUID                                 | R | W | Ty
 Valve position                  |E863F12E-079E-48FF-8F27-9C2605A29F52  | x |  | UInt8      |Valve position in %
 Program command                     |E863F12C-079E-48FF-8F27-9C2605A29F52  |  |  x| Data     | Command from Eve to Thermo on Program (set, query, ...), format uknown
 Program data             |E863F12F-079E-48FF-8F27-9C2605A29F52  | x |   | Data      | Data from Thermo to Eve, format unknown
+
+## Elgato Eve Aqua
+
+Service - Characteristic     | UUID                                 | R | W | Type       | Description
+-----------------------------|--------------------------------------|---|---|------------|----------------------------------
+Get status                  |E863F131-079E-48FF-8F27-9C2605A29F52  | x|  | Data      |"supercharacteristic" for sending status to Eve, e.g. schedules (not decoded), last event time, total water consumed and programmed water flux. For proper working this characteristic must be set to a proper value, such as "0002230003021b04040c4156323248314130303036330602080007042a3000000b0200000501000204f82c00001401030f0400000000450505000000004609050000000e000042064411051c0005033c0000003a814b42a34d8c4047110594186d19071ad91ab40000003c00000048060500000000004a06050000000000d004 XXXXXXXX 9b04 YYYYYYYY 2f0e WWWWWWWW 00000000 00000000 ZZZZ 2d06 0000000000001e02300c", where Z is 16bit value with water flux in ml/s, W is 32 bit value with total water usage in ml, last event is expressed in "seconds before now" encoded as the difference between Y and X 32 bit values
+Send command                    |E863F11D-079E-48FF-8F27-9C2605A29F52  |  | x| Data     | "supercharacteristic" for setting parameter to accessory (e.g. schedules, water flux). Only command for water flux decoded so far, as "2e02 XXXX" with X reporting water flux in ml/s. This value should then set back by the accessory in E863F131 in order for the value to be accepted by Eve
